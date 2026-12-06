@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { extractAlbumPhotos, isAlbumPost } from '../lib/jiajia/photos.mjs'
 
-const post = { id: 'aa-bb', type: 'Post', status: 'Published', tags: ['���'], title: '��ĩ', href: '/article/weekend' }
-const img = (id, src = 'https://images.example/photo.jpg') => ({ value: { id, type: 'image', properties: { source: [[src]], caption: [['һ����']] } } })
+const post = { id: 'aa-bb', type: 'Post', status: 'Published', tags: ['相册'], title: '周末', href: '/article/weekend' }
+const img = (id, src = 'https://images.example/photo.jpg') => ({ value: { id, type: 'image', properties: { source: [[src]], caption: [['一棵树']] } } })
 const map = { block: {
   aabb: { value: { type: 'page', content: ['photo', 'nested', 'database', 'deleted', 'sync'] } },
   photo: img('photo'),
@@ -25,7 +25,7 @@ test('only explicitly published and unlocked albums qualify', () => {
 test('walks only the root content; excludes unrelated, nested, deleted and synced content', () => {
   const photos = extractAlbumPhotos(map, post)
   assert.equal(photos.length, 1)
-  assert.equal(photos[0].caption, 'һ����')
+  assert.equal(photos[0].caption, '一棵树')
   assert.equal(photos[0].href, '/article/weekend')
 })
 test('handles nested Notion values, cyclic content and unsafe sources', () => {
