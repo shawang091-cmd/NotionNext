@@ -1,4 +1,5 @@
 import BLOG, { LAYOUT_MAPPINGS } from '@/blog.config'
+import * as Jiajia from '@/themes/jiajia'
 import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
@@ -117,6 +118,8 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  // Keep the journal shell server-rendered and stable during navigation.
+  if (normalizedTheme === 'jiajia') return Jiajia.LayoutBase
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -156,6 +159,7 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
+  if (themeQuery === 'jiajia') return Jiajia[layoutName] || Jiajia.LayoutSlug
   const cacheKey = `${themeQuery}:${layoutName}`
 
   if (layoutByThemeCache.has(cacheKey)) {
@@ -289,3 +293,4 @@ export const loadDarkModeFromLocalStorage = () => {
 export const saveDarkModeToLocalStorage = newTheme => {
   localStorage.setItem('darkMode', newTheme)
 }
+
