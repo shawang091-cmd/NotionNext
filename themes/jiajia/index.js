@@ -7,11 +7,15 @@ import { useGlobal } from '@/lib/global'
 import { siteConfig } from '@/lib/config'
 import styles from './journal.module.css'
 import { useCompactHeader, usePageMotion } from './useJournalMotion'
+import { JOURNAL_SECTIONS, sectionForPost, journalDate } from '@/lib/jiajia/journal.mjs'
+import { isAlbumPost } from '@/lib/jiajia/photos.mjs'
+import Timeline from './Timeline'
 
 const NotionPage = dynamic(() => import('@/components/NotionPage'))
 const Comment = dynamic(() => import('@/components/Comment'))
 const TITLE = '苦涩的沙'
 export const THEME_CONFIG = { JIAJIA_TITLE: TITLE, TITLE, DESCRIPTION: '生活、学习和随手拍的照片。' }
+const navigation = [['/', '首页'], ...JOURNAL_SECTIONS.map(section => [`/journal/${section.key}`, section.title]), ['/archive', '记录'], ['/photos', '相册'], ['/journal/about', '关于']]
 
 export function JournalLink({ href, children, onClick, ...props }) {
   const router = useRouter()
@@ -52,7 +56,8 @@ export function LayoutBase({ children, post }) {
   const contentRef = useRef(null)
   const navRef = useRef(null)
   const [indicator, setIndicator] = useState(null)
-  const active = path === '/' ? (router.asPath.endsWith('#about') ? '/#about' : '/') : path === '/photos' ? '/photos' : (path === '/archive' || post || /^\/(category|tag|search|page)(\/|$)/.test(path)) ? '/archive' : null
+  const section = sectionForPost(post)
+  const active = path === '/' ? (router.asPath.endsWith('#about') ? '/journal/about' : '/') : navigation.some(([href]) => href === path) ? path : isAlbumPost(post) ? '/photos' : post && section ? `/journal/${section.key}` : (post || /^\/(category|tag|search|page)(\/|$)/.test(path)) ? '/archive' : null
   usePageMotion(contentRef, router)
   useEffect(() => {
     const nav = navRef.current
@@ -62,7 +67,15 @@ export function LayoutBase({ children, post }) {
     }
     update()
     const observer = new ResizeObserver(update)
-    if (nav) observer.observe(nav)
+    if (nav) {
+      observer.observe(nav)
+      nav.querySelectorAll('a').forEach(link => observer.observe(link))
+      const link = nav.querySelector('a[aria-current]')
+      const viewport = nav.parentElement
+      if (link && (link.offsetLeft < viewport.scrollLeft || link.offsetLeft + link.offsetWidth > viewport.scrollLeft + viewport.clientWidth)) {
+        viewport.scrollTo({ left: link.offsetLeft - (viewport.clientWidth - link.offsetWidth) / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      }
+    }
     return () => observer.disconnect()
   }, [active, compact])
   return <div id='theme-jiajia' className={styles.root} data-dark={isDarkMode ? 'true' : 'false'}>
@@ -71,11 +84,11 @@ export function LayoutBase({ children, post }) {
     <header className={styles.headerShell} data-compact={compact ? 'true' : 'false'}>
       <div className={styles.header}>
       <JournalLink href='/' className={styles.brand} aria-label={`${TITLE}，首页`}><Mark small /><span>{TITLE}</span></JournalLink>
-      <nav ref={navRef} className={styles.nav} aria-label='主导航' data-indicator={indicator ? 'ready' : undefined}>
-        {[['/', '首页'], ['/archive', '手记'], ['/photos', '相册'], ['/#about', '关于']].map(([href, label]) => <JournalLink key={href} href={href} aria-current={active === href ? (href === '/#about' ? 'location' : 'page') : undefined}>{label}</JournalLink>)}
+      <nav className={styles.nav} aria-label='主导航'><div ref={navRef} className={styles.navTrack} data-indicator={indicator ? 'ready' : undefined}>
+        {navigation.map(([href, label]) => <JournalLink key={href} href={href} aria-current={active === href ? 'page' : undefined}>{label}</JournalLink>)}
         {indicator && <span className={styles.navIndicator} aria-hidden='true' style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }} />}
+      </div></nav>
         <button className={styles.mode} onClick={toggleDarkMode} aria-label={isDarkMode ? '切换浅色' : '切换深色'} title={isDarkMode ? '切换浅色' : '切换深色'}>{isDarkMode ? '☀' : '☾'}</button>
-      </nav>
       </div>
     </header>
     <main id='journal-content' ref={contentRef} className={styles.main}>{children}</main>
@@ -91,7 +104,7 @@ export function LayoutBase({ children, post }) {
 }
 
 const labels = value => (Array.isArray(value) ? value : [value]).filter(Boolean)
-const dateText = post => String(post?.date?.start_date || post?.publishDay || '').slice(0, 10).replaceAll('-', '.')
+const dateText = post => journalDate(post).replaceAll('-', '.')
 
 function PostList({ posts = [] }) {
   if (!posts.length) return <p className={styles.empty}>这里还没有手记，过些日子再来看看。</p>
@@ -126,6 +139,7 @@ export function LayoutIndex(props) {
       <div><p className={styles.eyebrow}>生活 · 学习 · 随手记</p><h1><span>嘉嘉有本</span><span className={styles.titleUnderline}>难念的经</span></h1><p className={styles.heroText}>想明白的，没想明白的，都先记下来。</p><JournalLink className={styles.heroLink} href='#recent'>往下翻翻 <span aria-hidden='true'>↓</span></JournalLink></div>
       <div className={styles.heroNote} aria-hidden='true'><span className={styles.noteTop}>苦涩的沙的日常</span><Mark /><span className={styles.noteBottom}>一页一页，慢慢写。</span></div>
     </section>
+    <nav className={styles.homeSections} aria-label='手记栏目'>{JOURNAL_SECTIONS.map((section, index) => <JournalLink href={`/journal/${section.key}`} key={section.key}><span className={styles.sectionNumber}>0{index + 1}</span><span>{section.title}</span><span aria-hidden='true'>↗</span></JournalLink>)}</nav>
     <div className={styles.homeColumns}>
       <section id='recent' className={styles.recent}><div className={styles.sectionHeading}><h2>最近写的</h2><JournalLink href='/archive'>所有手记 ↗</JournalLink></div><PostList posts={props.posts} /><Pagination {...props} /></section>
       <aside className={styles.aside}>
@@ -142,16 +156,27 @@ export function LayoutPostList(props) {
   return <section className={styles.listPage}><PageHeading title={name || '手记'} subtitle='生活里的事，课本上的事。' /><PostList posts={props.posts} /><Pagination {...props} /></section>
 }
 
-export function PageHeading({ title, subtitle }) {
-  return <header className={styles.pageHeading}><p className={styles.eyebrow}>苦涩的沙 · 手记</p><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</header>
+export function PageHeading({ title, subtitle, eyebrow = '苦涩的沙 · 手记' }) {
+  return <header className={styles.pageHeading}><Head><title>{title} · {TITLE}</title><meta property='og:title' content={`${title} · ${TITLE}`} /></Head><p className={styles.eyebrow}>{eyebrow}</p><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</header>
 }
 
-export function LayoutArchive({ posts = [] }) {
+export function LayoutArchive(props) {
+  return <Timeline {...props} />
+}
+
+function JournalSection({ section, posts = [] }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('全部')
-  const categories = [...new Set(posts.flatMap(post => labels(post.category)))]
-  const filtered = posts.filter(post => (category === '全部' || labels(post.category).includes(category)) && `${post.title} ${post.summary || ''} ${labels(post.tags).join(' ')}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
-  return <section className={styles.listPage}><PageHeading title='手记' subtitle='生活里的事，课本上的事。' /><label className={styles.search}><span>找一篇手记</span><input type='search' placeholder='搜标题、摘要或标签' value={query} onChange={e => setQuery(e.target.value)} /></label><div className={styles.filters} aria-label='按分类筛选'>{['全部', ...categories].map(cat => <button key={cat} aria-pressed={category === cat} onClick={() => setCategory(cat)}>{cat}</button>)}</div><p className={styles.resultCount} aria-live='polite'>{filtered.length} 篇手记</p>{filtered.length ? <PostList posts={filtered} /> : <p className={styles.empty}>没找到这篇手记，换个词试试。</p>}</section>
+  const [limit, setLimit] = useState(12)
+  const term = query.trim().toLocaleLowerCase()
+  const filtered = posts.filter(post => `${post.title} ${post.summary || ''} ${labels(post.tags).join(' ')}`.toLocaleLowerCase().includes(term))
+  return <section className={styles.listPage}><PageHeading title={section.title} subtitle={section.subtitle} /><div className={styles.sectionTrail}><span>{posts.length} 篇手记</span><JournalLink href='/archive'>按时间翻阅 ↗</JournalLink></div>{posts.length > 0 && <label className={styles.search}><span>在{section.title}里找一篇</span><input type='search' placeholder='搜标题、摘要或标签' value={query} onChange={event => { setQuery(event.target.value); setLimit(12) }} /></label>}<div key={query} className={styles.sectionEnter}>{filtered.length ? <><PostList posts={filtered.slice(0, limit)} />{filtered.length > limit && <button className={styles.loadMore} type='button' onClick={() => setLimit(value => value + 12)}>再翻一些 · 还有 {filtered.length - limit} 篇</button>}</> : <div className={styles.collectionEmpty}><span aria-hidden='true'>—</span><h2>{posts.length ? '没有找到这篇手记。' : '这一栏，留着慢慢写。'}</h2><p>{posts.length ? '换个关键词试试。' : section.subtitle}</p><JournalLink href='/archive'>先看看其他记录 ↗</JournalLink></div>}</div><p className={styles.resultCount} aria-live='polite'>{query && `找到 ${filtered.length} 篇手记`}</p></section>
+}
+
+export function LayoutJournalSection({ journalSection, posts }) {
+  if (journalSection === 'about') return <section className={styles.aboutPage}><PageHeading title='关于这里' eyebrow='苦涩的沙 · 关于' /><div className={styles.aboutPaper}><Mark /><div><h2>你好，我是苦涩的沙。</h2><p>这里放一些生活里的小事、学习时的笔记，还有随手拍的照片。</p><p>不一定想得很明白，但想留个记录。</p><p>生活慢慢过，事情慢慢记。</p><span className={styles.signature}>苦涩的沙</span></div></div><div className={styles.aboutLinks}><JournalLink href='/archive'>翻翻写过的手记 ↗</JournalLink><JournalLink href='/photos'>看看留下的照片 ↗</JournalLink></div></section>
+  const section = JOURNAL_SECTIONS.find(item => item.key === journalSection)
+  if (!section) return <Layout404 />
+  return <JournalSection key={section.key} section={section} posts={posts} />
 }
 
 export function LayoutSearch(props) {

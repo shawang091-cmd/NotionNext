@@ -11,7 +11,7 @@ export default Photos
 
 export async function getStaticProps({ locale }) {
   const props = await fetchGlobalAllData({ from: 'jiajia-photos', locale })
-  const albums = (props.allPages || []).filter(isAlbumPost).slice(0, 24)
+  const albums = (props.allPages || []).filter(isAlbumPost)
   const limit = pLimit(3)
   const collections = await Promise.all(albums.map(post => limit(async () => {
     const raw = await getPostBlocks(post.id, 'jiajia-photos')
@@ -20,7 +20,8 @@ export async function getStaticProps({ locale }) {
     map.block = formatNotionBlock(map.block)
     return extractAlbumPhotos(map, post, BLOG.NOTION_HOST || 'https://www.notion.so')
   })))
-  props.photos = collections.flat().slice(0, 240)
+  props.photos = collections.flat()
+  props.albums = albums.map(post => ({ id: post.id, title: post.title || '相册', href: post.href || '/', date: String(post.date?.start_date || post.publishDay || '').slice(0, 10) }))
   props.latestPosts = cleanPostSummaries(props.latestPosts)
   delete props.allPages
   return {
