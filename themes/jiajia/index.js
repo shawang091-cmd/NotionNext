@@ -49,10 +49,11 @@ function Mark({ small = false }) {
 }
 
 export function LayoutBase({ children, post }) {
-  const { onLoading, isDarkMode, toggleDarkMode } = useGlobal()
+  const { onLoading, isDarkMode, toggleDarkMode, appearancePreference, setAppearancePreference } = useGlobal()
   const router = useRouter()
   const path = router.asPath.split(/[?#]/)[0]
-  const compact = useCompactHeader()
+  const headerRef = useRef(null)
+  const { compact, hidden } = useCompactHeader(headerRef, router)
   const contentRef = useRef(null)
   const navRef = useRef(null)
   const [indicator, setIndicator] = useState(null)
@@ -81,14 +82,17 @@ export function LayoutBase({ children, post }) {
   return <div id='theme-jiajia' className={styles.root} data-dark={isDarkMode ? 'true' : 'false'}>
     <a className={styles.skip} href='#journal-content'>跳到正文</a>
     {onLoading && <div className={styles.progress} role='status' aria-label='正在打开页面' />}
-    <header className={styles.headerShell} data-compact={compact ? 'true' : 'false'}>
+    <header ref={headerRef} className={styles.headerShell} data-compact={compact ? 'true' : 'false'} data-hidden={hidden ? 'true' : 'false'}>
       <div className={styles.header}>
       <JournalLink href='/' className={styles.brand} aria-label={`${TITLE}，首页`}><Mark small /><span>{TITLE}</span></JournalLink>
       <nav className={styles.nav} aria-label='主导航'><div ref={navRef} className={styles.navTrack} data-indicator={indicator ? 'ready' : undefined}>
         {navigation.map(([href, label]) => <JournalLink key={href} href={href} aria-current={active === href ? 'page' : undefined}>{label}</JournalLink>)}
         {indicator && <span className={styles.navIndicator} aria-hidden='true' style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }} />}
       </div></nav>
-        <button className={styles.mode} onClick={toggleDarkMode} aria-label={isDarkMode ? '切换浅色' : '切换深色'} title={isDarkMode ? '切换浅色' : '切换深色'}>{isDarkMode ? '☀' : '☾'}</button>
+        <div className={styles.appearance} role='group' aria-label='页面深浅色'>
+          <button type='button' className={styles.mode} onClick={toggleDarkMode} aria-label={isDarkMode ? '切换浅色' : '切换深色'} title={isDarkMode ? '切换浅色' : '切换深色'}>{isDarkMode ? '☀' : '☾'}</button>
+          <button type='button' className={styles.autoMode} aria-label='跟随系统深浅色' aria-pressed={appearancePreference === 'system'} title='跟随系统深浅色' onClick={() => setAppearancePreference('system')}>自动</button>
+        </div>
       </div>
     </header>
     <main id='journal-content' ref={contentRef} className={styles.main}>{children}</main>
