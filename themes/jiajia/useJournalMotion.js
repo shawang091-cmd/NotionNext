@@ -1,25 +1,61 @@
 import { useEffect, useState } from 'react'
 
-export function useCompactHeader() {
+export function useCompactHeader(headerRef, router) {
   const [compact, setCompact] = useState(false)
+  const [hidden, setHidden] = useState(false)
   useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 640px), (hover: none) and (pointer: coarse) and (max-width: 1100px)')
     let frame = 0
+    let lastY = window.scrollY
+    let travel = 0
+    const reset = () => {
+      lastY = window.scrollY
+      travel = 0
+      setHidden(false)
+    }
     const update = () => {
       frame = 0
+      // Clamp Safari's elastic overscroll so a bounce is not a direction change.
+      const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      const y = Math.max(0, Math.min(window.scrollY, end))
+      const delta = y - lastY
+      lastY = y
       // Separate thresholds prevent the resizing header from flickering.
-      setCompact(previous => window.scrollY > (previous ? 24 : 80))
+      setCompact(previous => y > (previous ? 24 : 80))
+      if (!mobile.matches || y <= 80 || headerRef.current?.querySelector(':focus-visible')) {
+        travel = 0
+        setHidden(false)
+        return
+      }
+      if (!delta) return
+      if (Math.sign(delta) !== Math.sign(travel)) travel = 0
+      travel += delta
+      // Ignore tiny finger movements; reveal promptly when reading back up.
+      if (Math.abs(travel) >= 10) {
+        setHidden(travel > 0 && y > 160)
+        travel = 0
+      }
     }
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update)
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
+    mobile.addEventListener('change', reset)
+    const header = headerRef.current
+    header?.addEventListener('focusin', reset)
+    router.events.on('routeChangeComplete', reset)
+    router.events.on('routeChangeError', reset)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.cancelAnimationFrame(frame)
+      mobile.removeEventListener('change', reset)
+      header?.removeEventListener('focusin', reset)
+      router.events.off('routeChangeComplete', reset)
+      router.events.off('routeChangeError', reset)
     }
-  }, [])
-  return compact
+  }, [headerRef, router.events])
+  return { compact, hidden }
 }
 
 export function usePageMotion(contentRef, router) {
