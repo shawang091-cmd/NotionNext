@@ -51,12 +51,9 @@
 .hero h1 { font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-weight: 600; font-size: clamp(48px, 5.4vw, 72px); line-height: 1.35; color: var(--red); letter-spacing: .08em; margin: 0; }
 .hero h1 span { display: table; position: relative; z-index: 0; }
 .titleUnderline::after { content: ''; height: 14px; background: var(--yellow); position: absolute; bottom: 6px; left: -3px; right: 5px; z-index: -1; transform: rotate(-1.2deg); opacity: .82; }
-.heroText { color: var(--muted); margin: 27px 0 24px; letter-spacing: .03em; }
-.heroLink { font-size: 13px; color: var(--red) !important; display: inline-flex; gap: 32px; }
-.heroNote { background: var(--yellow); color: #643023; padding: 24px; min-height: 285px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transform: rotate(4deg); border: 1px solid #c99e23; box-shadow: 9px 10px 0 var(--wash); }
-.noteTop { align-self: stretch; border-bottom: 1px solid #9e763d; padding-bottom: 12px; font-size: 12px; letter-spacing: .15em; }
+.heroLink { margin-top: 32px; font-size: 13px; color: var(--red) !important; display: inline-flex; gap: 32px; }
+.heroNote { background: var(--yellow); color: #643023; padding: 24px; min-height: 285px; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(4deg); border: 1px solid #c99e23; box-shadow: 9px 10px 0 var(--wash); }
 .mark { font-family: 'STKaiti', 'KaiTi', 'Noto Serif SC', serif; border: 2px solid #8D2F26; outline: 1px solid #8D2F26; outline-offset: 4px; color: #8D2F26; font-size: 70px; width: 100px; height: 105px; line-height: 100px; text-align: center; transform: rotate(-4deg); }
-.noteBottom { font-family: 'STKaiti', 'KaiTi', serif; font-size: 17px; letter-spacing: .09em; }
 .homeColumns { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 66px; padding: 55px 0 75px; }
 .recent { min-width: 0; scroll-margin-top: 115px; }
 .sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
@@ -75,20 +72,14 @@
 .cover img { width: 125px; height: 110px; object-fit: cover; border-radius: 2px; background: var(--wash); }
 .aside { padding-top: 5px; }
 .about { border-top: 4px solid var(--yellow); padding: 22px 0 28px; scroll-margin-top: 115px; }
-.sectionLabel { font-size: 11px; color: var(--muted); letter-spacing: .12em; }
-.about h2 { margin: 18px 0; font-size: 21px; }
-.about p { color: var(--muted); font-size: 14px; margin: 0 0 15px; line-height: 2; }
-.signature { display: block; text-align: right; font-family: 'STKaiti', 'KaiTi', serif; color: var(--red); font-size: 25px; transform: rotate(-7deg); padding-right: 14px; }
+.about h2 { margin: 0; font-size: 21px; }
 .albumTeaser { display: block; background: var(--wash); padding: 22px; border: 1px solid var(--line); }
 .albumTeaser:hover { border-color: var(--red); }
 .albumTeaser svg { width: 104px; color: var(--red); margin-bottom: 18px; }
 .albumTeaser h2 { font-size: 21px; display: flex; justify-content: space-between; }
-.albumTeaser p { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
 .footer { max-width: 1096px; margin: auto; padding: 25px 0 35px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
 .pageHeading { padding: 64px 0 35px; }
-.pageHeading .eyebrow { margin-bottom: 12px; }
-.pageHeading h1 { font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 46px; line-height: 1.4; color: var(--red); margin: 0 0 16px; font-weight: 600; }
-.pageHeading > p:last-child { color: var(--muted); margin-top: 0; }
+.pageHeading h1 { font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 46px; line-height: 1.4; color: var(--red); margin: 0; font-weight: 600; }
 .listPage { max-width: 780px; margin: 0 auto; padding-bottom: 80px; }
 .search { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 22px; }
 .search input, .lock input { border: 1px solid var(--line); color: var(--ink); background: var(--wash); padding: 10px 14px; border-radius: 0; min-width: 0; }
@@ -109,7 +100,7 @@
 .notionBody :global(.notion-h) { color: var(--ink); }
 .notionBody :global(.notion-link) { color: var(--red); opacity: 1; border-color: var(--yellow); }
 .notionBody :global(.notion-quote) { border-color: var(--yellow); }
-.articleEnd { border-top: 1px solid var(--line); padding: 28px 0; margin-top: 50px; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.articleEnd { border-top: 1px solid var(--line); padding: 28px 0; margin-top: 50px; display: flex; justify-content: flex-end; color: var(--muted); font-size: 13px; }
 .articleEnd a { color: var(--red); }
 .lock { padding: 50px 0; }
 .lock label { display: block; margin-bottom: 15px; }
@@ -122,7 +113,6 @@
 .photoEmpty { min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--wash); border: 1px dashed var(--line); gap: 16px; text-align: center; padding: 30px; }
 .photoEmpty svg { width: 60px; color: var(--red); }
 .photoEmpty h2 { margin: 0; font-weight: 500; font-size: 20px; }
-.photoEmpty p { margin: 0; color: var(--muted); font-size: 14px; }
 .photoGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 22px; padding-top: 28px; }
 .photoCard { margin: 0; min-width: 0; }
 .photoButton { width: 100%; display: block; border: 0; padding: 8px; background: var(--wash); }
@@ -158,9 +148,7 @@
   .main, .recent, .about { scroll-margin-top: 135px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding: 48px 0 45px; gap: 0; }
   .hero h1 { font-size: clamp(43px, 11.5vw, 65px); letter-spacing: .05em; }
-  .hero .eyebrow { margin-bottom: 18px; }
   .heroNote { display: none; }
-  .heroText { font-size: 13px; margin-top: 24px; }
   .titleUnderline::after { height: 10px; bottom: 4px; }
   .homeColumns { display: flex; flex-direction: column; gap: 40px; padding: 34px 0 50px; }
   .sectionHeading h2 { font-size: 21px; }
@@ -176,7 +164,6 @@
   .footer { margin: 0 22px; flex-direction: column; gap: 5px; }
   .pageHeading { padding: 42px 0 25px; }
   .pageHeading h1 { font-size: 36px; }
-  .pageHeading > p:last-child { font-size: 13px; }
   .article { padding-top: 28px; }
   .articleHeader { padding-top: 30px; }
   .notionBody :global(.notion) { font-size: 15px; }
@@ -211,7 +198,6 @@
 .collectionEmpty { margin: 24px 0; padding: 48px 24px 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; background: var(--wash); }
 .collectionEmpty > span { color: var(--yellow); font-size: 42px; }
 .collectionEmpty h2 { font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 22px; font-weight: 500; color: var(--red); margin: 8px 0 14px; }
-.collectionEmpty p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
 .collectionEmpty a, .collectionEmpty button { color: var(--red); font-size: 13px; }
 .collectionEmpty button { padding: 8px 18px; border: 1px solid var(--line); background: var(--paper); }
 .loadMore { display: block; padding: 10px 24px; margin: 32px auto 0; color: var(--red); border: 1px solid var(--line); background: transparent; font-size: 13px !important; }
@@ -219,10 +205,9 @@
 .sectionEnter { animation: sectionEnter 320ms cubic-bezier(.22, 1, .36, 1); }
 @keyframes sectionEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .aboutPage { max-width: 780px; margin: 0 auto; padding-bottom: 85px; }
-.aboutPaper { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 50px; padding: 45px; background: var(--wash); border: 1px solid var(--line); }
-.aboutPaper .mark { margin-top: 10px; font-size: 58px; width: 85px; height: 90px; line-height: 85px; }
-.aboutPaper h2 { color: var(--red); font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 24px; margin: 0 0 20px; }
-.aboutPaper p { margin-bottom: 18px; line-height: 2; color: var(--muted); }
+.aboutPaper { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 50px; padding: 45px; background: var(--wash); border: 1px solid var(--line); }
+.aboutPaper .mark { margin-top: 0; font-size: 58px; width: 85px; height: 90px; line-height: 85px; }
+.aboutPaper h2 { color: var(--red); font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 24px; margin: 0; }
 .aboutLinks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; padding-top: 26px; font-size: 13px; color: var(--red); }
 
 /* A chronological four-column path; two columns on tablets, a vertical path on phones. */
@@ -256,12 +241,9 @@
 .timelineText .meta { gap: 8px; font-size: 10px; }
 .timelineText .summary { font-size: 12px; }
 .timelineRead { display: flex; justify-content: space-between; color: var(--red); font-size: 11px; margin-top: auto; padding-top: 8px; }
-.timelineEnd { display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--muted); font-size: 12px; margin: 55px 0 0; }
-.timelineEnd::before, .timelineEnd::after { content: ''; width: 36px; height: 1px; background: var(--line); }
 
 /* Album dividers and photo mounts. No borrowed imagery or typefaces. */
 .albumIntro { display: flex; align-items: center; gap: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 15px 0; color: var(--muted); font-size: 12px; }
-.albumIntroNote { margin-left: auto; }
 .albumFilters { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 35px; }
 .albumFilters button { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 9px 16px; background: transparent; color: var(--ink); transition: background 200ms ease, border-color 200ms ease; max-width: 100%; overflow-wrap: anywhere; font-size: 13px; }
 .albumFilters button > span { font-size: 11px; color: var(--muted); }
@@ -316,7 +298,6 @@
   .aboutPaper { grid-template-columns: minmax(0, 1fr); padding: 30px 24px; gap: 30px; }
   .aboutPaper .mark { width: 55px; height: 60px; line-height: 55px; font-size: 40px; margin: 0; }
   .aboutPaper h2 { font-size: 21px; }
-  .aboutPaper p { font-size: 14px; }
   .archiveTools { gap: 12px; }
   .yearSelect select { padding-left: 8px; padding-right: 8px; max-width: 115px; }
   .timeline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 0 0 0 12px; }
@@ -331,7 +312,6 @@
   .timelineText { padding: 16px; }
   .timelineText h3 { font-size: 18px; }
   .albumIntro { gap: 15px; }
-  .albumIntroNote { display: none; }
   .albumFilters { gap: 8px; margin: 22px 0 28px; }
   .albumFilters button { padding: 7px 12px; gap: 10px; }
   .albumHeading h2 { font-size: 24px; }
