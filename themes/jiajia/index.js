@@ -138,12 +138,33 @@ function Pagination({ page = 1, postCount = 0 }) {
 }
 
 export function LayoutIndex(props) {
+  const scrollToContent = event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const content = document.getElementById('home-sections')
+    if (!content) return
+    event.preventDefault()
+    // Keep this within the page: routing to a hash can jump before scrolling.
+    content.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    })
+  }
   return <>
     <section className={styles.hero}>
-      <div><p className={styles.eyebrow}>生活 · 学习 · 随手记</p><h1><span>嘉嘉有本</span><span className={styles.titleUnderline}>难念的经</span></h1><p className={styles.heroText}>想明白的，没想明白的，都先记下来。</p><JournalLink className={styles.heroLink} href='#recent'>往下翻翻 <span aria-hidden='true'>↓</span></JournalLink></div>
+      <div><p className={styles.eyebrow}>生活 · 学习 · 随手记</p><h1><span>嘉嘉有本</span><span className={styles.titleUnderline}>难念的经</span></h1><p className={styles.heroText}>想明白的，没想明白的，都先记下来。</p><a className={styles.heroLink} href='#home-sections' onClick={scrollToContent}>往下翻翻 <span aria-hidden='true'>↓</span></a></div>
       <div className={styles.heroNote} aria-hidden='true'><span className={styles.noteTop}>苦涩的沙的日常</span><Mark /><span className={styles.noteBottom}>一页一页，慢慢写。</span></div>
     </section>
-    <nav className={styles.homeSections} aria-label='手记栏目'>{JOURNAL_SECTIONS.map((section, index) => <JournalLink href={`/journal/${section.key}`} key={section.key}><span className={styles.sectionNumber}>0{index + 1}</span><span>{section.title}</span><span aria-hidden='true'>↗</span></JournalLink>)}</nav>
+    <nav id='home-sections' className={styles.homeSections} aria-label='手记栏目'>{JOURNAL_SECTIONS.map((section, index) => <JournalLink href={`/journal/${section.key}`} key={section.key}><span className={styles.sectionNumber}>0{index + 1}</span><span>{section.title}</span><span aria-hidden='true'>↗</span></JournalLink>)}</nav>
+    <nav className={styles.homeCollections} aria-label='记录与相册'>
+      <JournalLink href='/archive' className={styles.collectionLink}>
+        <svg viewBox='0 0 100 75' fill='none' aria-hidden='true'><path d='M17 19h56a14 14 0 0 1 0 28H28' stroke='currentColor' strokeWidth='1.4'/><circle cx='17' cy='19' r='5' fill='var(--yellow)'/><circle cx='49' cy='19' r='4' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4'/><circle cx='59' cy='47' r='4' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4'/><circle cx='28' cy='47' r='5' fill='var(--yellow)'/><path d='M13 63h34' stroke='currentColor' strokeWidth='1.4'/></svg>
+        <span className={styles.collectionTitle}>记录</span><span className={styles.collectionArrow} aria-hidden='true'>↗</span>
+      </JournalLink>
+      <JournalLink href='/photos' className={styles.collectionLink}>
+        <svg viewBox='0 0 100 75' fill='none' aria-hidden='true'><path d='M14 15h66v48H14z' stroke='currentColor' strokeWidth='1.4' transform='rotate(-8 47 39)'/><path d='M25 10h62v49H25z' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4'/><circle cx='67' cy='25' r='5' fill='var(--yellow)'/><path d='m31 49 15-17 11 12 7-8 17 13' stroke='currentColor' strokeWidth='1.4'/></svg>
+        <span className={styles.collectionTitle}>相册</span><span className={styles.collectionArrow} aria-hidden='true'>↗</span>
+      </JournalLink>
+    </nav>
     <div className={styles.homeColumns}>
       <section id='recent' className={styles.recent}><div className={styles.sectionHeading}><h2>最近写的</h2><JournalLink href='/archive'>所有手记 ↗</JournalLink></div><PostList posts={props.posts} /><Pagination {...props} /></section>
       <aside className={styles.aside}>
