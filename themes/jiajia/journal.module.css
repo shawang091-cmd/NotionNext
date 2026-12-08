@@ -192,7 +192,14 @@
 @media (prefers-reduced-motion: reduce) { .root *, .root *::before, .root *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
 
 /* Journal sections keep the original paper, type and two-color palette. */
-.homeSections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.homeSections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); scroll-margin-top: 115px; }
+.homeCollections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding-top: 30px; }
+.collectionLink { display: flex; align-items: center; gap: 24px; min-width: 0; padding: 22px 28px; border: 1px solid var(--line); background: var(--wash); transition: border-color 220ms ease, transform 220ms ease; }
+.collectionLink:hover { border-color: var(--red); transform: translateY(-3px); }
+.collectionLink svg { width: 78px; flex-shrink: 0; color: var(--red); }
+.collectionTitle { font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; font-size: 25px; font-weight: 600; color: var(--red); }
+.collectionArrow { margin-left: auto; color: var(--red); transition: transform 220ms ease; }
+.collectionLink:hover .collectionArrow { transform: translate(2px, -2px); }
 .homeSections a { display: flex; align-items: center; gap: 18px; padding: 19px 22px; border-right: 1px solid var(--line); transition: background 200ms ease, color 200ms ease; }
 .homeSections a:first-child { padding-left: 0; }
 .homeSections a:last-child { border-right: 0; }
@@ -297,7 +304,11 @@
   .timelineTurnTablet { display: block; }
 }
 @media (max-width: 640px) {
-  .homeSections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .homeSections { grid-template-columns: repeat(2, minmax(0, 1fr)); scroll-margin-top: 135px; }
+  .homeCollections { gap: 14px; padding-top: 22px; }
+  .collectionLink { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 17px; }
+  .collectionLink svg { grid-column: 1 / -1; width: 64px; }
+  .collectionTitle { font-size: 22px; }
   .homeSections a { padding: 13px 15px; gap: 12px; font-size: 13px; }
   .homeSections a:first-child { padding-left: 15px; }
   .homeSections a:nth-child(2) { border-right: 0; }
