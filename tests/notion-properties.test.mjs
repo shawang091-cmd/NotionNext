@@ -70,3 +70,13 @@ test('translated option schemas keep category and tag colors and configured prio
   assert.equal(findNotionProperty(schema, 'category', { category: 'Topic' }), custom)
   assert.equal(findNotionProperty(undefined, 'category'), undefined)
 })
+
+test('translated fields do not leave a duplicate unprocessed password in page data', () => {
+  const raw = { '访问密码': 'example-password', '标题 *': '私密手记', '内容类型 *': ['文章'] }
+  const post = normalizeNotionProperties(raw)
+  assert.equal(post.password, 'example-password')
+  assert.equal(Object.hasOwn(post, '访问密码'), false)
+  assert.equal(Object.hasOwn(post, '标题 *'), false)
+  assert.equal(raw['访问密码'], 'example-password')
+  assert.equal(normalizeNotionProperties({ status: 'constructor' }).status, 'constructor')
+})
