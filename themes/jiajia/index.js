@@ -137,6 +137,16 @@ function Pagination({ page = 1, postCount = 0 }) {
   </nav>
 }
 
+function SectionIcon({ section }) {
+  const drawings = {
+    life: <><path d='M24 29h40v19a13 13 0 0 1-13 13H37a13 13 0 0 1-13-13V29Z' stroke='currentColor' strokeWidth='1.4'/><path d='M64 33h6a9 9 0 0 1 0 18h-6M16 64h59M35 22v-9M46 22V9' stroke='currentColor' strokeWidth='1.4' strokeLinecap='round'/><circle cx='78' cy='18' r='5' fill='var(--yellow)'/></>,
+    study: <><path d='M50 20c-10-7-22-8-36-4v43c14-4 26-3 36 4 10-7 22-8 36-4V16c-14-4-26-3-36 4ZM50 20v43' stroke='currentColor' strokeWidth='1.4'/><path d='M64 13v22l6-4 6 4V13' fill='var(--yellow)'/><path d='m23 29 17 3m-17 8 17 3' stroke='currentColor' strokeWidth='1.4' strokeLinecap='round'/></>,
+    travel: <><circle cx='72' cy='16' r='5' fill='var(--yellow)'/><path d='m12 51 23-31 19 25 12-15 23 29H65M27 31l8 5 7-7M17 63h21c21 0 25-14 9-14' stroke='currentColor' strokeWidth='1.4' strokeLinecap='round' strokeLinejoin='round'/></>,
+    essays: <><path d='M58 13H20v51h51V43M29 26h21M29 36h13M29 54h17' stroke='currentColor' strokeWidth='1.4' strokeLinecap='round'/><path d='m48 42 5-13 24-19 9 11-24 19-14 2Z' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4' strokeLinejoin='round'/><path d='m70 16 9 11-6 5-9-11Z' fill='var(--yellow)'/><path d='m53 29 9 11' stroke='currentColor' strokeWidth='1.4'/></>
+  }
+  return <svg viewBox='0 0 100 75' fill='none' aria-hidden='true'>{drawings[section]}</svg>
+}
+
 export function LayoutIndex(props) {
   const scrollToContent = event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -154,8 +164,11 @@ export function LayoutIndex(props) {
       <div><h1><span>嘉嘉有本</span><span className={styles.titleUnderline}>难念的经</span></h1><a className={styles.heroLink} href='#home-sections' onClick={scrollToContent}>往下翻翻 <span aria-hidden='true'>↓</span></a></div>
       <div className={styles.heroNote} aria-hidden='true'><Mark /></div>
     </section>
-    <nav id='home-sections' className={styles.homeSections} aria-label='手记栏目'>{JOURNAL_SECTIONS.map((section, index) => <JournalLink href={`/journal/${section.key}`} key={section.key}><span className={styles.sectionNumber}>0{index + 1}</span><span>{section.title}</span><span aria-hidden='true'>↗</span></JournalLink>)}</nav>
-    <nav className={styles.homeCollections} aria-label='记录与相册'>
+    <nav id='home-sections' className={styles.homeCollections} aria-label='首页栏目'>
+      {JOURNAL_SECTIONS.map(section => <JournalLink href={`/journal/${section.key}`} key={section.key} className={styles.collectionLink}>
+        <SectionIcon section={section.key} />
+        <span className={styles.collectionTitle}>{section.title}</span><span className={styles.collectionArrow} aria-hidden='true'>↗</span>
+      </JournalLink>)}
       <JournalLink href='/archive' className={styles.collectionLink}>
         <svg viewBox='0 0 100 75' fill='none' aria-hidden='true'><path d='M17 19h56a14 14 0 0 1 0 28H28' stroke='currentColor' strokeWidth='1.4'/><circle cx='17' cy='19' r='5' fill='var(--yellow)'/><circle cx='49' cy='19' r='4' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4'/><circle cx='59' cy='47' r='4' fill='var(--paper)' stroke='currentColor' strokeWidth='1.4'/><circle cx='28' cy='47' r='5' fill='var(--yellow)'/><path d='M13 63h34' stroke='currentColor' strokeWidth='1.4'/></svg>
         <span className={styles.collectionTitle}>记录</span><span className={styles.collectionArrow} aria-hidden='true'>↗</span>
