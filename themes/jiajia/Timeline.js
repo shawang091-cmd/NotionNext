@@ -15,7 +15,7 @@ export default function Timeline({ posts = [] }) {
     (!year || (journalDate(post).slice(0, 4) || '未标日期') === year) &&
     `${post.title} ${post.summary || ''} ${journalLabels(post.tags).join(' ')} ${journalLabels(post.category).join(' ')}`.toLocaleLowerCase().includes(term))
   return <section className={styles.timelinePage}>
-    <PageHeading title='时间线' subtitle='从近到远，一页页往回翻。' eyebrow='苦涩的沙 · 记录' />
+    <PageHeading title='时间线' />
     <div className={styles.archiveTools}>
       <label className={styles.search}><span>找一篇手记</span><input type='search' placeholder='搜标题、摘要或标签' value={query} onChange={e => setQuery(e.target.value)} /></label>
       <label className={styles.yearSelect}><span>按年份</span><select value={year} onChange={e => setYear(e.target.value)}><option value=''>全部年份</option>{years.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
@@ -43,7 +43,6 @@ export default function Timeline({ posts = [] }) {
         </ol>
       </section>)}
     </div>
-    {!filtered.length && <div className={styles.collectionEmpty}><span aria-hidden='true'>—</span><h2>{entries.length ? '没有找到这篇手记。' : '日子还长，慢慢记。'}</h2><p>{entries.length ? '换个关键词，或看看其他年份。' : '这里会按时间收好写过的每一篇。'}</p>{entries.length > 0 && <button type='button' onClick={() => { setQuery(''); setCategory(''); setYear('') }}>查看全部手记</button>}</div>}
-    {filtered.length > 0 && <p className={styles.timelineEnd}>暂时记到这里。</p>}
+    {!filtered.length && <div className={styles.collectionEmpty}><span aria-hidden='true'>—</span><h2>{entries.length ? '未找到文章' : '暂无文章'}</h2>{entries.length > 0 && <button type='button' onClick={() => { setQuery(''); setCategory(''); setYear('') }}>查看全部手记</button>}</div>}
   </section>
 }

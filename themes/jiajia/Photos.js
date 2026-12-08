@@ -11,8 +11,8 @@ function PhotoImage({ photo }) {
 function AlbumGroup({ album, onOpen }) {
   const [limit, setLimit] = useState(24)
   return <section className={styles.albumGroup} aria-label={album.title}>
-    <header className={styles.albumHeading}><div><span className={styles.sectionLabel}>相册</span><h2>{album.title}</h2></div><span>{album.photos.length} 张照片</span>{album.href && <JournalLink href={album.href}>翻开这本 ↗</JournalLink>}</header>
-    {album.photos.length ? <><div className={styles.photoGrid}>{album.photos.slice(0, limit).map(item => <figure key={item.id} className={styles.photoCard}><button type='button' className={styles.photoButton} aria-label={`放大照片：${item.caption || item.album}`} onClick={() => onOpen(item.id)}><PhotoImage photo={item} /><span className={styles.photoEnlarge} aria-hidden='true'>查看大图 ↗</span></button><figcaption><span>{item.caption || item.album}</span>{item.date && <time dateTime={item.date}>{item.date.replaceAll('-', '.')}</time>}</figcaption></figure>)}</div>{album.photos.length > limit && <button type='button' className={styles.loadMore} onClick={() => setLimit(value => value + 24)}>再看一些 · 还有 {album.photos.length - limit} 张</button>}</> : <p className={styles.empty}>这本相册还没有放入照片。</p>}
+    <header className={styles.albumHeading}><div><h2>{album.title}</h2></div><span>{album.photos.length} 张照片</span>{album.href && <JournalLink href={album.href}>翻开这本 ↗</JournalLink>}</header>
+    {album.photos.length ? <><div className={styles.photoGrid}>{album.photos.slice(0, limit).map(item => <figure key={item.id} className={styles.photoCard}><button type='button' className={styles.photoButton} aria-label={`放大照片：${item.caption || item.album}`} onClick={() => onOpen(item.id)}><PhotoImage photo={item} /><span className={styles.photoEnlarge} aria-hidden='true'>查看大图 ↗</span></button><figcaption><span>{item.caption || item.album}</span>{item.date && <time dateTime={item.date}>{item.date.replaceAll('-', '.')}</time>}</figcaption></figure>)}</div>{album.photos.length > limit && <button type='button' className={styles.loadMore} onClick={() => setLimit(value => value + 24)}>再看一些 · 还有 {album.photos.length - limit} 张</button>}</> : <p className={styles.empty}>暂无照片</p>}
   </section>
 }
 
@@ -70,10 +70,10 @@ export default function Photos({ photos = [], albums = [] }) {
   const active = visiblePhotos[index]
   const move = amount => { if (visiblePhotos.length > 1) setActiveId(visiblePhotos[(index + amount + visiblePhotos.length) % visiblePhotos.length].id) }
   return <section className={styles.photoPage}>
-    <PageHeading title='相册' subtitle='有些时候，一张照片就够了。' eyebrow='苦涩的沙 · 照片' />
-    <div className={styles.albumIntro}><span>{groups.length} 本相册</span><span>{photos.length} 张照片</span><span className={styles.albumIntroNote}>把照片也留在这里。</span></div>
+    <PageHeading title='相册' />
+    <div className={styles.albumIntro}><span>{groups.length} 本相册</span><span>{photos.length} 张照片</span></div>
     <div className={styles.albumFilters} aria-label='选择相册'><button type='button' aria-pressed={!selected} onClick={() => { setActiveId(null); setSelected('') }}>全部<span>{photos.length}</span></button>{groups.map(group => <button type='button' key={group.id} aria-pressed={selected === group.id} onClick={() => { setActiveId(null); setSelected(group.id) }}>{group.title}<span>{group.photos.length}</span></button>)}</div>
-    {!groups.length ? <div className={styles.photoEmpty}><svg viewBox='0 0 64 48' fill='none' aria-hidden='true'><rect x='2' y='2' width='60' height='44' stroke='currentColor' strokeWidth='1.3'/><circle cx='45' cy='14' r='5' fill='var(--yellow)'/><path d='m8 38 14-18 14 15 8-9 13 12' stroke='currentColor' strokeWidth='1.3'/></svg><h2>照片慢慢攒。</h2><p>第一张，还没放上来。</p></div> : <div key={selected} className={styles.sectionEnter}>{visibleGroups.map(group => <AlbumGroup key={group.id} album={group} onOpen={setActiveId} />)}</div>}
+    {!groups.length ? <div className={styles.photoEmpty}><svg viewBox='0 0 64 48' fill='none' aria-hidden='true'><rect x='2' y='2' width='60' height='44' stroke='currentColor' strokeWidth='1.3'/><circle cx='45' cy='14' r='5' fill='var(--yellow)'/><path d='m8 38 14-18 14 15 8-9 13 12' stroke='currentColor' strokeWidth='1.3'/></svg><h2>暂无照片</h2></div> : <div key={selected} className={styles.sectionEnter}>{visibleGroups.map(group => <AlbumGroup key={group.id} album={group} onOpen={setActiveId} />)}</div>}
     {active && <PhotoViewer photo={active} index={index} total={visiblePhotos.length} onMove={move} onClose={() => setActiveId(null)} />}
   </section>
 }
